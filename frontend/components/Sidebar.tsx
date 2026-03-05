@@ -55,10 +55,7 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
         })}
       </nav>
 
-      <div className="absolute bottom-4 left-3 right-3 rounded-xl border border-teal-200 bg-teal-50 p-2 text-[11px] text-teal-700 dark:border-teal-800 dark:bg-teal-900/20 dark:text-teal-300">
-        <p className="font-semibold">Enterprise Demo Mode</p>
-        {!collapsed && <p className="mt-1">Presentation-safe UI and simulated risk orchestration.</p>}
-      </div>
+
     </motion.aside>
   );
 }
