@@ -1,9 +1,28 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Bell, LogOut, Menu, Moon, Radar, Sun, TimerReset } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/lib/supabaseClient";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+
+const ROUTE_LABELS: Record<string, string> = {
+  "/dashboard": "Executive Dashboard",
+  "/data-upload": "Data Upload",
+  "/kpi-inbound-velocity": "Inbound Velocity",
+  "/kpi-receiving-quality": "Receiving Quality",
+  "/kpi-yard-dwell-throughput": "Yard Dwell & Throughput",
+  "/kpi-fulfillment-accuracy": "Fulfillment Accuracy",
+  "/kpi-order-cycle-efficiency": "Order Cycle Efficiency",
+  "/kpi-dispatch-backlog": "Dispatch Backlog",
+  "/inbound": "Inbound",
+  "/suppliers": "Suppliers",
+  "/yard": "Yard",
+  "/outbound": "Outbound",
+  "/drift": "Drift Monitor",
+  "/system-health": "System Health",
+  "/copilot": "Copilot",
+};
 
 export default function Header({
   title,
@@ -19,6 +38,20 @@ export default function Header({
   onToggleDark: () => void;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const [clock, setClock] = useState("");
+
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      setClock(now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const breadcrumb = ROUTE_LABELS[pathname] ?? title;
 
   const handleLogout = async () => {
     if (hasSupabaseConfig && supabase) {
@@ -36,7 +69,9 @@ export default function Header({
             <Menu size={16} />
           </button>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Command Layer</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+              WDE &rsaquo; {breadcrumb}
+            </p>
             <h1 className="text-lg font-semibold text-brand-primary dark:text-slate-100">{title}</h1>
           </div>
         </div>
@@ -48,6 +83,11 @@ export default function Header({
           <motion.span whileHover={{ y: -1 }} className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-700 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
             <TimerReset size={12} /> Snapshot 2m
           </motion.span>
+          {clock && (
+            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-500 tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 sm:inline-flex">
+              {clock}
+            </span>
+          )}
           <motion.button whileHover={{ y: -1 }} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
             <Bell size={12} /> Alerts
           </motion.button>

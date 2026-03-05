@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 
@@ -96,14 +95,7 @@ export default function FilterBar({
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex flex-wrap gap-2">
-          {filters.map((item) => (
-            <motion.span key={item.id} whileHover={{ y: -1 }} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {item.label}: {values[item.id]}
-            </motion.span>
-          ))}
-        </div>
+      <div className="mt-3 flex justify-end">
         <button onClick={reset} className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
           <RotateCcw size={12} className="mr-1 inline-block" /> Reset
         </button>

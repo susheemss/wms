@@ -12,6 +12,20 @@ const iconMap = {
   critical: OctagonAlert
 } as const;
 
+const toneBorder: Record<BadgeTone, string> = {
+  normal: "border-l-emerald-500",
+  watch: "border-l-amber-500",
+  high: "border-l-orange-500",
+  critical: "border-l-red-500"
+};
+
+const toneIcon: Record<BadgeTone, string> = {
+  normal: "text-emerald-500",
+  watch: "text-amber-500",
+  high: "text-orange-500",
+  critical: "text-red-500"
+};
+
 export default function AlertCard({
   title,
   summary,
@@ -27,10 +41,10 @@ export default function AlertCard({
   const Icon = iconMap[tone];
 
   return (
-    <motion.div whileHover={{ y: -2 }} className={`control-card p-3 ${tone === "critical" ? "shadow-[0_0_0_1px_rgba(239,68,68,0.28),0_0_20px_rgba(239,68,68,0.14)]" : ""}`}>
+    <motion.div whileHover={{ y: -2 }} className={`control-card border-l-4 p-3 ${toneBorder[tone]} ${tone === "critical" ? "shadow-[0_0_0_1px_rgba(239,68,68,0.28),0_0_20px_rgba(239,68,68,0.14)]" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <Icon size={16} className={`${tone === "critical" ? "text-red-500" : "text-slate-500"} mt-0.5`} />
+          <Icon size={16} className={`${toneIcon[tone]} mt-0.5`} />
           <div>
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</p>
             <p className="text-xs text-slate-600 dark:text-slate-400">{summary}</p>
