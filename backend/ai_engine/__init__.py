@@ -1,5 +1,6 @@
 from . import (
     bottleneck_analyzer,
+    disruption_risk_scorer,
     drift_monitor,
     error_correlator,
     exception_action_agent,
@@ -11,6 +12,7 @@ from . import (
 
 __all__ = [
     "bottleneck_analyzer",
+    "disruption_risk_scorer",
     "drift_monitor",
     "error_correlator",
     "exception_action_agent",
