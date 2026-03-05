@@ -12,6 +12,7 @@ import DonutChartCard from "@/components/DonutChartCard";
 import AlertCard from "@/components/AlertCard";
 import ExceptionActionPanel from "@/components/ExceptionActionPanel";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import DisruptionRiskBanner from "@/components/DisruptionRiskBanner";
 import type { FilterConfig } from "@/components/FilterBar";
 import { apiClient } from "@/lib/apiClient";
 
@@ -172,6 +173,8 @@ function DashboardPageContent() {
           </div>
         </div>
       </motion.section>
+
+      <DisruptionRiskBanner params={filterParams} />
 
       {loading ? (
         <LoadingSkeleton rows={8} />
