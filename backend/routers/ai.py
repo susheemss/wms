@@ -57,6 +57,8 @@ def disruption_risk(
     flow: str | None = None,
     risk: str | None = None,
     team: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
     _: dict = Depends(verify_supabase_jwt),
 ) -> dict:
     return disruption_risk_scorer.run(
@@ -66,4 +68,6 @@ def disruption_risk(
         flow=flow,
         risk=risk,
         team=team,
+        date_from=date_from,
+        date_to=date_to,
     )

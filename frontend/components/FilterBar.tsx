@@ -8,7 +8,8 @@ import type { Route } from "next";
 export type FilterConfig = {
   id: string;
   label: string;
-  options: string[];
+  type?: "select" | "date";
+  options?: string[];
   defaultValue?: string;
 };
 
@@ -26,7 +27,7 @@ export default function FilterBar({
   const initial = useMemo(() => {
     return filters.reduce<Record<string, string>>((acc, item) => {
       const q = searchParams.get(item.id);
-      acc[item.id] = q || item.defaultValue || item.options[0] || "All";
+      acc[item.id] = q || item.defaultValue || item.options?.[0] || "";
       return acc;
     }, {});
   }, [filters, searchParams]);
@@ -41,7 +42,8 @@ export default function FilterBar({
     const params = new URLSearchParams(searchParams.toString());
     filters.forEach((f) => {
       const val = nextValues[f.id];
-      if (!val || val === (f.defaultValue || f.options[0])) {
+      const empty = !val || val === (f.defaultValue ?? f.options?.[0] ?? "");
+      if (empty) {
         params.delete(f.id);
       } else {
         params.set(f.id, val);
@@ -60,7 +62,7 @@ export default function FilterBar({
 
   const reset = () => {
     const next = filters.reduce<Record<string, string>>((acc, item) => {
-      acc[item.id] = item.defaultValue || item.options[0] || "All";
+      acc[item.id] = item.defaultValue || item.options?.[0] || "";
       return acc;
     }, {});
     setValues(next);
@@ -80,17 +82,26 @@ export default function FilterBar({
         {filters.map((item) => (
           <label key={item.id} className="text-[11px] text-slate-500 dark:text-slate-400">
             {item.label}
-            <select
-              value={values[item.id]}
-              onChange={(e) => setFilter(item.id, e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-brand-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              {item.options.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+            {item.type === "date" ? (
+              <input
+                type="date"
+                value={values[item.id] ?? ""}
+                onChange={(e) => setFilter(item.id, e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2 py-[7px] text-xs text-slate-700 outline-none focus:border-brand-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:[color-scheme:dark]"
+              />
+            ) : (
+              <select
+                value={values[item.id]}
+                onChange={(e) => setFilter(item.id, e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-brand-accent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                {(item.options ?? []).map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            )}
           </label>
         ))}
       </div>

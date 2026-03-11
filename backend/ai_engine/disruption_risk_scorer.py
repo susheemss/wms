@@ -36,6 +36,8 @@ def run(
     flow: str | None = None,
     risk: str | None = None,
     team: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> dict[str, Any]:
     kpis = compute_all_kpis(
         warehouse=warehouse,
@@ -44,6 +46,8 @@ def run(
         flow=flow,
         risk=risk,
         team=team,
+        date_from=date_from,
+        date_to=date_to,
     )
 
     supplier  = supplier_stability.run()

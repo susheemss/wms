@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import ProtectedLayout from "@/components/ProtectedLayout";
 import KPIWidget from "@/components/KPIWidget";
-import StagePipeline from "@/components/StagePipeline";
 import OpsQueueTable from "@/components/OpsQueueTable";
 import LineChartCard from "@/components/LineChartCard";
 import DonutChartCard from "@/components/DonutChartCard";
@@ -30,8 +29,9 @@ type KpiPayload = {
 };
 
 const dashboardFilters: FilterConfig[] = [
-  { id: "timeframe", label: "Timeframe", options: ["Today", "Last 7 Days", "Last 30 Days"], defaultValue: "Today" },
-  { id: "warehouse", label: "Warehouse", options: ["DEL", "MUM", "BLR"], defaultValue: "DEL" },
+  { id: "date_from", label: "From Date", type: "date", defaultValue: "" },
+  { id: "date_to", label: "To Date", type: "date", defaultValue: "" },
+  { id: "warehouse", label: "Warehouse", options: ["All Warehouses", "DEL", "MUM", "BLR"], defaultValue: "All Warehouses" },
   { id: "shift", label: "Shift", options: ["All Shifts", "Shift A", "Shift B", "Shift C"], defaultValue: "All Shifts" },
   { id: "flow", label: "Flow Type", options: ["All", "Inbound", "Outbound", "Cross Dock"], defaultValue: "All" },
   { id: "risk", label: "Risk Band", options: ["All", "Normal", "Watch", "High", "Critical"], defaultValue: "All" },
@@ -69,7 +69,8 @@ function DashboardPageContent() {
   const [status, setStatus] = useState("Live KPI sync pending...");
   const filterParams = useMemo(
     () => ({
-      timeframe: new URLSearchParams(queryKey).get("timeframe") || undefined,
+      date_from: new URLSearchParams(queryKey).get("date_from") || undefined,
+      date_to: new URLSearchParams(queryKey).get("date_to") || undefined,
       warehouse: new URLSearchParams(queryKey).get("warehouse") || undefined,
       shift: new URLSearchParams(queryKey).get("shift") || undefined,
       flow: new URLSearchParams(queryKey).get("flow") || undefined,
@@ -159,7 +160,7 @@ function DashboardPageContent() {
   );
 
   return (
-    <ProtectedLayout title="Executive Planning Cockpit" filters={dashboardFilters} viewLabel="DEL / Executive View">
+    <ProtectedLayout title="Executive Planning Cockpit" filters={dashboardFilters} viewLabel="All Warehouses / Executive View">
       <motion.section initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mb-6 control-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -200,22 +201,7 @@ function DashboardPageContent() {
             <DonutChartCard title="Risk Distribution" data={riskDonut} />
           </section>
 
-          <section className="mt-6 grid gap-4 xl:grid-cols-3">
-            <div className="xl:col-span-2 control-card p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-400">Shipment Stages</p>
-              <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">Stage Cycle Breakdown</h3>
-              <div className="mt-4">
-                <StagePipeline
-                  stages={[
-                    { name: "Allocated", duration: "0.9h", status: "normal" },
-                    { name: "Picked", duration: "1.6h", status: "watch" },
-                    { name: "Staged", duration: "1.8h", status: "watch" },
-                    { name: "Loaded", duration: "2.9h", status: "high" },
-                    { name: "Dispatched", duration: "4.1h", status: "critical" }
-                  ]}
-                />
-              </div>
-            </div>
+          <section className="mt-6">
             <OpsQueueTable />
           </section>
 

@@ -59,8 +59,9 @@ const FALLBACK_PAYLOAD: KpiPayload = {
 };
 
 const filters: FilterConfig[] = [
-  { id: "timeframe", label: "Timeframe", options: ["Today", "Last 7 Days", "Last 30 Days"], defaultValue: "Today" },
-  { id: "warehouse", label: "Warehouse", options: ["DEL", "MUM", "BLR"], defaultValue: "DEL" },
+  { id: "date_from", label: "From Date", type: "date", defaultValue: "" },
+  { id: "date_to", label: "To Date", type: "date", defaultValue: "" },
+  { id: "warehouse", label: "Warehouse", options: ["All Warehouses", "DEL", "MUM", "BLR"], defaultValue: "All Warehouses" },
   { id: "shift", label: "Shift", options: ["All Shifts", "Shift A", "Shift B", "Shift C"], defaultValue: "All Shifts" },
   { id: "flow", label: "Flow Type", options: ["All", "Inbound", "Outbound", "Cross Dock"], defaultValue: "All" },
   { id: "risk", label: "Risk Band", options: ["All", "Normal", "Watch", "High", "Critical"], defaultValue: "All" },
@@ -125,7 +126,8 @@ function KpiCommandCenterPageContent() {
       if (active) setError("");
       try {
         const params = {
-          timeframe: searchParams.get("timeframe") || undefined,
+          date_from: searchParams.get("date_from") || undefined,
+          date_to: searchParams.get("date_to") || undefined,
           warehouse: searchParams.get("warehouse") || undefined,
           shift: searchParams.get("shift") || undefined,
           flow: searchParams.get("flow") || undefined,

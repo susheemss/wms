@@ -11,8 +11,9 @@ type KpiItem = { kpi: string; value: number | string; unit: string };
 type KpiPayload = { timestamp?: string; kpi_tabs?: Record<string, KpiItem[]> };
 
 const filters: FilterConfig[] = [
-  { id: "timeframe", label: "Timeframe", options: ["Today", "Last 7 Days", "Last 30 Days"], defaultValue: "Today" },
-  { id: "warehouse", label: "Warehouse", options: ["DEL", "MUM", "BLR"], defaultValue: "DEL" },
+  { id: "date_from", label: "From Date", type: "date", defaultValue: "" },
+  { id: "date_to", label: "To Date", type: "date", defaultValue: "" },
+  { id: "warehouse", label: "Warehouse", options: ["All Warehouses", "DEL", "MUM", "BLR"], defaultValue: "All Warehouses" },
   { id: "shift", label: "Shift", options: ["All Shifts", "Shift A", "Shift B", "Shift C"], defaultValue: "All Shifts" },
   { id: "flow", label: "Flow Type", options: ["All", "Inbound", "Outbound", "Cross Dock"], defaultValue: "All" },
   { id: "risk", label: "Risk Band", options: ["All", "Normal", "Watch", "High", "Critical"], defaultValue: "All" },
@@ -52,7 +53,7 @@ const TAB_FALLBACK: Record<string, KpiItem[]> = {
   ]
 };
 
-function KpiWorkspaceViewContent({ title, tab }: { title: string; tab: string }) {
+function KpiWorkspaceViewContent({ title, tab, children }: { title: string; tab: string; children?: React.ReactNode }) {
   const searchParams = useSearchParams();
   const queryKey = searchParams.toString();
   const [loading, setLoading] = useState(false);
@@ -181,15 +182,16 @@ function KpiWorkspaceViewContent({ title, tab }: { title: string; tab: string })
             ))}
           </div>
         </section>
+        {children}
       </div>
     </ProtectedLayout>
   );
 }
 
-export default function KpiWorkspaceView({ title, tab }: { title: string; tab: string }) {
+export default function KpiWorkspaceView({ title, tab, children }: { title: string; tab: string; children?: React.ReactNode }) {
   return (
     <Suspense fallback={<div className="p-6" />}>
-      <KpiWorkspaceViewContent title={title} tab={tab} />
+      <KpiWorkspaceViewContent title={title} tab={tab}>{children}</KpiWorkspaceViewContent>
     </Suspense>
   );
 }

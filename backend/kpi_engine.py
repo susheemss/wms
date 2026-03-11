@@ -139,6 +139,8 @@ def _apply_filters(
     shift: str | None,
     warehouse_candidates: list[str],
     datetime_candidates: list[str],
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> pd.DataFrame:
     out = df.copy()
 
@@ -147,12 +149,22 @@ def _apply_filters(
         if wcol:
             out = out[out[wcol].astype(str).str.upper() == warehouse.upper()]
 
-    cutoff = _date_cutoff(timeframe)
-    if cutoff is not None:
+    # Explicit date range takes priority over preset timeframe
+    if date_from or date_to:
         dcol = _pick(out, datetime_candidates)
         if dcol:
             dt = pd.to_datetime(out[dcol], errors="coerce")
-            out = out[dt >= cutoff]
+            if date_from:
+                out = out[dt >= pd.Timestamp(date_from)]
+            if date_to:
+                out = out[dt <= pd.Timestamp(date_to) + pd.Timedelta(days=1) - pd.Timedelta(seconds=1)]
+    else:
+        cutoff = _date_cutoff(timeframe)
+        if cutoff is not None:
+            dcol = _pick(out, datetime_candidates)
+            if dcol:
+                dt = pd.to_datetime(out[dcol], errors="coerce")
+                out = out[dt >= cutoff]
 
     if shift and shift not in {"All Shifts", "All"}:
         dcol = _pick(out, datetime_candidates)
@@ -170,17 +182,23 @@ def _prepare_dataset(
     shift: str | None,
     warehouse_candidates: list[str],
     datetime_candidates: list[str],
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> tuple[pd.DataFrame | None, bool]:
     if df is None or df.empty:
         return (df, False)
 
     normalized = _normalize_columns(df)
-    filtered = _apply_filters(normalized, warehouse, timeframe, shift, warehouse_candidates, datetime_candidates)
+    filtered = _apply_filters(
+        normalized, warehouse, timeframe, shift,
+        warehouse_candidates, datetime_candidates,
+        date_from=date_from, date_to=date_to,
+    )
     if filtered is not None and not filtered.empty:
         return (_cap_rows(filtered), False)
 
-    # Fallback for demo usability: if strict time/shift window yields no rows,
-    # use warehouse-scoped data first, then full dataset.
+    # Fallback for demo usability: if strict window yields no rows,
+    # use warehouse-scoped data (no date/shift filter) then full dataset.
     relaxed = _apply_filters(normalized, warehouse, None, None, warehouse_candidates, datetime_candidates)
     if relaxed is not None and not relaxed.empty:
         return (_cap_rows(relaxed), True)
@@ -269,6 +287,8 @@ def compute_all_kpis(
     risk: str | None = None,
     team: str | None = None,
     selected_tab: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> dict:
     active_tabs = {selected_tab} if selected_tab in TAB_DATASETS else set(TAB_DATASETS.keys())
     required_datasets: set[str] = set()
@@ -277,7 +297,7 @@ def compute_all_kpis(
 
     cache_key = (
         warehouse or "", timeframe or "", shift or "", flow or "", risk or "", team or "",
-        selected_tab or "", KPI_MAX_ROWS
+        selected_tab or "", KPI_MAX_ROWS, date_from or "", date_to or ""
     )
     signature = _uploads_signature()
     now = time.time()
@@ -299,36 +319,43 @@ def compute_all_kpis(
         inbound, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["last_upd_dt", "arrdte", "last_rcpt_conf_dte"],
+        date_from=date_from, date_to=date_to,
     )
     receiving, receiving_filter_fallback = _prepare_dataset(
         receiving, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["ins_dt", "last_upd_dt", "dwnld_dt"],
+        date_from=date_from, date_to=date_to,
     )
     yard, yard_filter_fallback = _prepare_dataset(
         yard, warehouse, timeframe, shift,
         ["wh_id", "yard_loc_wh_id", "warehouse", "warehouse_id"],
         ["trndte"],
+        date_from=date_from, date_to=date_to,
     )
     outbound, outbound_filter_fallback = _prepare_dataset(
         outbound, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["ins_dt", "last_upd_dt", "dwnld_dt"],
+        date_from=date_from, date_to=date_to,
     )
     lifecycle, lifecycle_filter_fallback = _prepare_dataset(
         lifecycle, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["dispatch_dte", "alcdte", "pckdte", "stgdte", "loddte", "early_shpdte"],
+        date_from=date_from, date_to=date_to,
     )
     integration, integration_filter_fallback = _prepare_dataset(
         integration, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["last_upd_dt", "ins_dt", "dwnld_dt"],
+        date_from=date_from, date_to=date_to,
     )
     event, event_filter_fallback = _prepare_dataset(
         event, warehouse, timeframe, shift,
         ["wh_id", "warehouse", "warehouse_id"],
         ["last_upd_dt", "ins_dt", "dwnld_dt"],
+        date_from=date_from, date_to=date_to,
     )
 
     dock_to_stock = 0.0
@@ -501,6 +528,8 @@ def compute_all_kpis(
         "applied_filters": {
             "warehouse": warehouse,
             "timeframe": timeframe,
+            "date_from": date_from,
+            "date_to": date_to,
             "shift": shift,
             "flow": flow,
             "risk": risk,

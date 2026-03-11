@@ -17,6 +17,8 @@ def get_all_kpis(
     risk: str | None = None,
     team: str | None = None,
     tab: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
     _: dict = Depends(verify_supabase_jwt),
 ) -> dict:
     try:
@@ -28,6 +30,8 @@ def get_all_kpis(
             risk=risk,
             team=team,
             selected_tab=tab,
+            date_from=date_from,
+            date_to=date_to,
         )
     except Exception as exc:
         return {
